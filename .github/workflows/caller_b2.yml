@@ -1,0 +1,9 @@
+name: oidc-caller-b2
+on:
+  push:
+jobs:
+  call:
+    uses: petreldijkstra/last30days-skill/.github/workflows/reuse.yml@oidc-lab-b2
+    permissions:
+      id-token: write
+      contents: read
