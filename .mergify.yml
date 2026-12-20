@@ -7,3 +7,11 @@ queue_rules:
       - label=f7c695-queue
     merge_conditions:
       - check-success=f7c695-gate
+  - name: 7b90fb-queue
+    batch_size: 2
+    batch_max_wait_time: 15 seconds
+    queue_conditions:
+      - base=main
+      - label=7b90fb-queue
+    merge_conditions:
+      - check-success=7b90fb-gate
