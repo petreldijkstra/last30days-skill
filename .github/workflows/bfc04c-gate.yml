@@ -17,9 +17,21 @@ jobs:
           python-version: '3.12'
       - name: Install pytest and Mergify plugin
         run: pip install -q pytest pytest-mergify
+      - name: Inspect plugin
+        run: |
+          python - <<'EOF'
+          import pytest_mergify, os, glob
+          print("PKG", pytest_mergify.__file__)
+          d=os.path.dirname(pytest_mergify.__file__)
+          for f in glob.glob(d+"/*"):
+              print("FILE", os.path.basename(f))
+          EOF
+          d=$(python -c 'import pytest_mergify,os;print(os.path.dirname(pytest_mergify.__file__))')
+          strings "$d"/*.so 2>/dev/null | grep -E 'MERGIFY_|OIDC|token' | sort -u | head -80
       - name: Run tests with Mergify Test Engine
         env:
           MERGIFY_TOKEN: "mergify_application_key_4rTjIsGTF3fVFV6ZYNi79v2K_K45V9EMDZfBPaDFNtXtyyd9ZlOdMa151Uj-xS47S9bFgdE"
+          MERGIFY_CI_DEBUG: "true"
         shell: bash
         run: |
           shopt -s nullglob
