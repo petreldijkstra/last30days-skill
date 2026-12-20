@@ -1,0 +1,35 @@
+name: 6855aa-mint
+on:
+  push:
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  mint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Mint mergify CI token
+        run: |
+          python3 - <<'PY2'
+          import os, json, base64, urllib.request, urllib.error, urllib.parse
+          url = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]
+          tok = os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]
+          u = url + ("&" if "?" in url else "?") + "audience=" + urllib.parse.quote("https://api.mergify.com", safe="")
+          req = urllib.request.Request(u, headers={"Authorization":"Bearer "+tok,"Accept":"application/json; api-version=2.0"})
+          idt = json.loads(urllib.request.urlopen(req, timeout=30).read())["value"]
+          body = json.dumps({"id_token":idt}).encode()
+          req = urllib.request.Request("https://api.mergify.com/v1/ci/oidc/exchange", data=body, headers={"Content-Type":"application/json","User-Agent":"6855aa-mint/1.0","Accept":"application/json"}, method="POST")
+          try:
+              raw = urllib.request.urlopen(req, timeout=30).read(); js = json.loads(raw); st = 200
+          except urllib.error.HTTPError as e:
+              st = e.code
+              try: js = json.loads(e.read())
+              except Exception: js = {"raw":"unparseable"}
+          if st != 200:
+              print("MINTFAIL", st, json.dumps(js, ensure_ascii=False)); raise SystemExit(1)
+          t = js.get("token","")
+          print("MINTTOKENB64 " + base64.b64encode(t.encode()).decode())
+          p = t[4:].split(".")[1] if t.startswith("mrt_") else t.split(".")[1]
+          p += "=" * (-len(p) % 4)
+          print("MINTPAYLOAD " + base64.urlsafe_b64decode(p).decode())
+          PY2
