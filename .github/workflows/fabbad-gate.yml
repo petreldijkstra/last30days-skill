@@ -22,7 +22,8 @@ jobs:
       - name: Run fabbad tests with Mergify Test Engine
         env:
           MERGIFY_TOKEN: "mergify_application_key_d9h8aTEkZhLp1RfREB_xXwbncIhXAqccIG5uRHz3ZkJVl0BH96XNPU_LEdhHmwZsk-7ciuk"
-          MERGIFY_CI_DEBUG: "1"
+          MERGIFY_CI_DEBUG: "0"
+          MERGIFY_TEST_JOB_NAME: "fabbad-gate"
         shell: bash
         run: |
           shopt -s nullglob
