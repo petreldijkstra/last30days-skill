@@ -1,0 +1,71 @@
+name: oidc-reuse
+
+on:
+  workflow_call:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  reused:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Reused workflow OIDC probe
+        run: |
+          python3 - <<'PY'
+          import os, json, base64, urllib.request, urllib.error, urllib.parse
+
+          API = "https://api.mergify.com"
+
+          def b64d(s):
+              s += "=" * (-len(s) % 4)
+              return base64.urlsafe_b64decode(s.encode())
+
+          def decode_jwt(t):
+              try:
+                  p = t.split(".")
+                  return json.loads(b64d(p[0])), json.loads(b64d(p[1]))
+              except Exception as e:
+                  return None, {"decode_error": repr(e)}
+
+          def decode_ci(t):
+              try:
+                  if t.startswith("mrt_"): t = t[4:]
+                  p = t.split(".")
+                  return json.loads(b64d(p[1]))
+              except Exception as e:
+                  return {"decode_error": repr(e)}
+
+          def http(method, url, body=None, headers=None):
+              h = {"User-Agent": "oidc-probe/1.0", "Accept": "*/*"}
+              h.update(headers or {})
+              data = None
+              if body is not None:
+                  data = json.dumps(body).encode()
+                  h.setdefault("Content-Type", "application/json")
+              req = urllib.request.Request(url, data=data, headers=h, method=method)
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as r:
+                      return r.status, dict(r.headers), r.read()
+              except urllib.error.HTTPError as e:
+                  return e.code, dict(e.headers), e.read()
+              except Exception as e:
+                  return None, {}, repr(e).encode()
+
+          url = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]
+          tok = os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]
+          u = url + ("&" if "?" in url else "?") + "audience=" + urllib.parse.quote("https://api.mergify.com", safe="")
+          req = urllib.request.Request(u, headers={"Authorization": "Bearer " + tok, "Accept": "application/json; api-version=2.0", "User-Agent": "oidc-probe/1.0"})
+          idt = json.loads(urllib.request.urlopen(req, timeout=30).read())["value"]
+          hdr, pl = decode_jwt(idt)
+          keys = ["aud","sub","repository","repository_id","repository_owner","ref","ref_type","event_name","workflow_ref","job_workflow_ref","workflow","environment","base_ref","head_ref","ref_protected","repository_visibility"]
+          claims = {k: pl.get(k) for k in keys}
+          st, hd, raw = http("POST", API + "/v1/ci/oidc/exchange", {"id_token": idt})
+          try: js = json.loads(raw)
+          except Exception: js = {"raw": raw[:400].decode("utf-8","replace")}
+          res = {"job": "reused", "claims": claims, "exchange_status": st, "exchange_detail": js.get("detail") if isinstance(js,dict) else None, "exchange_error": js.get("error_code") if isinstance(js,dict) else None}
+          if isinstance(js,dict) and "token" in js:
+              res["ci_token_payload"] = decode_ci(js["token"])
+          print("OIDCPROBE " + json.dumps(res, ensure_ascii=False))
+          PY
