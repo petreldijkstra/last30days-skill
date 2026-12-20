@@ -18,6 +18,8 @@ jobs:
       - name: Install pytest and Mergify plugin
         run: pip install -q pytest pytest-mergify
       - name: Run tests with Mergify Test Engine
+        env:
+          MERGIFY_TOKEN: "mergify_application_key_4rTjIsGTF3fVFV6ZYNi79v2K_K45V9EMDZfBPaDFNtXtyyd9ZlOdMa151Uj-xS47S9bFgdE"
         shell: bash
         run: |
           shopt -s nullglob
