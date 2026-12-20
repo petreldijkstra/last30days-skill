@@ -1,0 +1,6 @@
+name: oidc-local-at
+on:
+  push:
+jobs:
+  call:
+    uses: ./.github/workflows/reuse.yml@evil.yml
