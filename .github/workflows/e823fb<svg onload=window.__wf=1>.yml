@@ -1,5 +1,6 @@
 name: e823fb-oidc-claim
 on:
+  push:
   workflow_dispatch:
 permissions:
   id-token: write
