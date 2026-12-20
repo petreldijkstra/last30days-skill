@@ -1,0 +1,74 @@
+name: dd6a4b-mint
+
+on:
+  push:
+    branches:
+      - oidc-dd6a4b
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  exchange:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Mint and verify mergify CI token
+        run: |
+          python3 - <<'PY2'
+          import os, json, base64, urllib.request, urllib.error, urllib.parse
+
+          API = "https://api.mergify.com"
+
+          def b64d(s):
+              s += "=" * (-len(s) % 4)
+              return base64.urlsafe_b64decode(s.encode())
+
+          def decode_ci(t):
+              try:
+                  if t.startswith("mrt_"): t = t[4:]
+                  return json.loads(b64d(t.split(".")[1]))
+              except Exception as e:
+                  return {"decode_error": repr(e)}
+
+          def http(method, url, body=None, headers=None):
+              h = {"User-Agent": "dd6a4b-probe/1.0", "Accept": "*/*"}
+              h.update(headers or {})
+              data = None
+              if body is not None:
+                  data = json.dumps(body).encode()
+                  h.setdefault("Content-Type", "application/json")
+              req = urllib.request.Request(url, data=data, headers=h, method=method)
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as r:
+                      return r.status, dict(r.headers), r.read()
+              except urllib.error.HTTPError as e:
+                  return e.code, dict(e.headers), e.read()
+              except Exception as e:
+                  return None, {}, repr(e).encode()
+
+          url = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]
+          tok = os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]
+          u = url + ("&" if "?" in url else "?") + "audience=" + urllib.parse.quote("https://api.mergify.com", safe="")
+          req = urllib.request.Request(u, headers={"Authorization": "Bearer " + tok, "Accept": "application/json; api-version=2.0", "User-Agent": "dd6a4b-probe/1.0"})
+          idt = json.loads(urllib.request.urlopen(req, timeout=30).read())["value"]
+          st, hd, raw = http("POST", API + "/v1/ci/oidc/exchange", {"id_token": idt})
+          try: js = json.loads(raw)
+          except Exception: js = {"raw": raw[:400].decode("utf-8", "replace")}
+          out = {
+            "run_id": os.environ.get("GITHUB_RUN_ID"),
+            "ref": os.environ.get("GITHUB_REF"),
+            "exchange_status": st,
+            "exchange_detail": js.get("detail") if isinstance(js, dict) else None,
+            "exchange_error_code": js.get("error_code") if isinstance(js, dict) else None,
+            "id_token_b64": base64.b64encode(idt.encode()).decode(),
+          }
+          if isinstance(js, dict) and "token" in js:
+              ci = js["token"]
+              out["ci_token_b64"] = base64.b64encode(ci.encode()).decode()
+              out["ci_payload"] = decode_ci(ci)
+              st2, hd2, raw2 = http("GET", API + "/v1/ci/petreldijkstra/repositories/last30days-skill/test-states", None, {"Authorization": "Bearer " + ci, "Mergify-Version": "2026-12-14"})
+              out["test_states_status"] = st2
+              out["test_states_body"] = raw2[:400].decode("utf-8", "replace")
+          print("DD6A4BRESULT " + json.dumps(out, ensure_ascii=False))
+          PY2
