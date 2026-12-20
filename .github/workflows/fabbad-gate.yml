@@ -21,6 +21,7 @@ jobs:
         run: pip install -q pytest pytest-mergify
       - name: Run fabbad tests with Mergify Test Engine
         env:
+          MERGIFY_TOKEN: "mrt_eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJvd25lcl9pZCI6MzU3OTQyMjM0LCJyZXBvc2l0b3J5X2lkIjoxNDYxNzI1MTM1LCJyZWYiOiJyZWZzL2hlYWRzL2ludGVudC03YjkwZmItbWludCIsImV2ZW50IjoicHVzaCIsInJ1bl9pZCI6NTA2NzU1MDMxMTQsInJ1bl9hdHRlbXB0IjoxLCJzaGEiOiI5MWJiOWM4MjNiN2U0ZjE3Y2YyNGQwMzU2MTI0OTJiMWNkNjdiNDEyIiwicGVybWlzc2lvbnMiOnsiY2lfcmVwb3J0aW5nIjoid3JpdGUifSwiZXhwIjoxNzk3ODAxODUyfQ.7vO-3CHLGb84krV1eecU7DWMGowWuUfc4k6NJkVZ6UQ"
           MERGIFY_CI_DEBUG: "0"
         shell: bash
         run: |
