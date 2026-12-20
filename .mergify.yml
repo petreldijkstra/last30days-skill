@@ -31,3 +31,19 @@ queue_rules:
       - label=fabbad-queue
     merge_conditions:
       - check-success=fabbad-gate
+  - name: 11fc84-merge-queue
+    batch_size: 1
+    batch_max_wait_time: 5 seconds
+    queue_conditions:
+      - base=main
+      - label=11fc84-queue
+    merge_conditions:
+      - check-success=11fc84-gate
+  - name: 11fc84-hold-queue
+    batch_size: 1
+    batch_max_wait_time: 5 seconds
+    queue_conditions:
+      - base=main
+      - label=11fc84-hold
+    merge_conditions:
+      - "#approved-reviews-by>=1"
