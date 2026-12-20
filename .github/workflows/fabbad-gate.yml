@@ -27,6 +27,6 @@ jobs:
         shell: bash
         run: |
           shopt -s nullglob
-          files=(tests/test_fabbad_*.py)
+          files=(fabbad_tests/test_fabbad_*.py)
           echo "Running: ${files[*]}"
           pytest -q -s "${files[@]}"
