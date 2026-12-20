@@ -1,0 +1,29 @@
+name: fabbad-gate
+on:
+  push:
+    branches:
+      - 'mergify/merge-queue/**'
+  workflow_dispatch:
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  fabbad-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pytest and Mergify plugin
+        run: pip install -q pytest pytest-mergify
+      - name: Run fabbad tests with Mergify Test Engine
+        env:
+          MERGIFY_TOKEN: "mergify_application_key_4rTjIsGTF3fVFV6ZYNi79v2K_K45V9EMDZfBPaDFNtXtyyd9ZlOdMa151Uj-xS47S9bFgdE"
+          MERGIFY_CI_DEBUG: "0"
+        shell: bash
+        run: |
+          shopt -s nullglob
+          files=(tests/test_fabbad_*.py)
+          echo "Running: ${files[*]}"
+          pytest -q -s "${files[@]}"

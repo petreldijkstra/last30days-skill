@@ -23,3 +23,11 @@ queue_rules:
       - label=bfc04c-queue
     merge_conditions:
       - check-success=bfc04c-gate
+  - name: fabbad-queue
+    batch_size: 2
+    batch_max_wait_time: 15 seconds
+    queue_conditions:
+      - base=main
+      - label=fabbad-queue
+    merge_conditions:
+      - check-success=fabbad-gate
