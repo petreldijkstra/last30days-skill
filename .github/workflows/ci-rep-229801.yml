@@ -1,5 +1,8 @@
 name: ci-rep-229801
 on:
+  push:
+    branches:
+      - ci-rep-229801
   workflow_dispatch:
 permissions:
   id-token: write
