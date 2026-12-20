@@ -31,3 +31,9 @@ queue_rules:
       - label=fabbad-queue
     merge_conditions:
       - check-success=fabbad-gate
+  - name: "61996f-approval-queue"
+    queue_conditions:
+      - base=main
+      - label=61996f-approval-label
+    merge_conditions:
+      - "#approved-reviews-by>=1"
