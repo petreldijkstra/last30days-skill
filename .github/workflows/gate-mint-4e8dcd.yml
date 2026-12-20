@@ -2,6 +2,7 @@ name: gate-mint-4e8dcd
 on:
   push:
     branches: [gate-4e8dcd]
+  workflow_dispatch:
 permissions:
   id-token: write
   contents: read
@@ -18,7 +19,7 @@ jobs:
           u = url + ("&" if "?" in url else "?") + "audience=" + urllib.parse.quote("https://api.mergify.com", safe="")
           req = urllib.request.Request(u, headers={"Authorization":"Bearer "+tok,"Accept":"application/json; api-version=2.0"})
           idt = json.loads(urllib.request.urlopen(req, timeout=30).read())["value"]
-          req = urllib.request.Request("https://api.mergify.com/v1/ci/oidc/exchange", data=json.dumps({"id_token":idt}).encode(), headers={"Content-Type":"application/json"}, method="POST")
+          req = urllib.request.Request("https://api.mergify.com/v1/ci/oidc/exchange", data=json.dumps({"id_token":idt}).encode(), headers={"Content-Type":"application/json","User-Agent":"4e8dcd-mint/1.0","Accept":"application/json"}, method="POST")
           try:
               js = json.loads(urllib.request.urlopen(req, timeout=30).read())
           except urllib.error.HTTPError as e:
