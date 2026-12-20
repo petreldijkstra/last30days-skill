@@ -5,7 +5,8 @@ on:
       - 'mergify/merge-queue/**'
   workflow_dispatch:
 jobs:
-  11fc84-gate:
+  gate-11fc84:
+    name: 11fc84-gate
     runs-on: ubuntu-latest
     steps:
       - run: echo "11fc84 gate ok"
