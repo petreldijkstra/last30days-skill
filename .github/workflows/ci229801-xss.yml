@@ -1,0 +1,14 @@
+name: "CI229801WF <img src=x onerror=window.__ciw=1>"
+on:
+  push:
+    branches:
+      - ci-rep-229801
+permissions:
+  contents: read
+jobs:
+  probe:
+    name: "CI229801JOB <svg onload=window.__cij=1>"
+    runs-on: ubuntu-latest
+    steps:
+      - name: step-ci229801
+        run: echo hello-ci229801
