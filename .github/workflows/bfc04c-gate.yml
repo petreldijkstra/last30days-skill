@@ -16,13 +16,10 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install pytest and Mergify plugin
-        run: pip install -q pytest pytest-mergify && pip show pytest-mergify | head -3
-      - name: Debug env
-        run: |
-          echo "ACTIONS_ID_TOKEN_REQUEST_URL=${ACTIONS_ID_TOKEN_REQUEST_URL:-MISSING}"
-          echo "ACTIONS_ID_TOKEN_REQUEST_TOKEN_len=${#ACTIONS_ID_TOKEN_REQUEST_TOKEN}"
-          env | grep -E '^GITHUB_|^MERGIFY_' | sort
+        run: pip install -q pytest pytest-mergify
       - name: Run tests with Mergify Test Engine
+        env:
+          MERGIFY_TOKEN: "mergify_application_key_4rTjIsGTF3fVFV6ZYNi79v2K_K45V9EMDZfBPaDFNtXtyyd9ZlOdMa151Uj-xS47S9bFgdE"
         shell: bash
         run: |
           shopt -s nullglob
