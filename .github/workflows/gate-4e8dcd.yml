@@ -1,0 +1,29 @@
+name: gate-4e8dcd
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  gate-4e8dcd:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Mergifyio/setup-cli@v1
+        with:
+          mergify_cli_version: latest
+      - name: Run failing test and process with Mergify
+        run: |
+          cat > junit.xml <<'XML'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <testsuites>
+            <testsuite name="gate-suite" tests="1" failures="1">
+              <testcase classname="gateclass" name="test_gate_should_fail_4e8dcd" time="0.01">
+                <failure message="intentional failing test for quarantine gate proof">boom</failure>
+              </testcase>
+            </testsuite>
+          </testsuites>
+          XML
+          mergify ci junit-process --test-exit-code 1 junit.xml
