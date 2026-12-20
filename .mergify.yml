@@ -1,0 +1,9 @@
+queue_rules:
+  - name: f7c695-queue
+    batch_size: 2
+    batch_max_wait_time: 15 seconds
+    queue_conditions:
+      - base=main
+      - label=f7c695-queue
+    merge_conditions:
+      - check-success=f7c695-gate
