@@ -15,3 +15,11 @@ queue_rules:
       - label=7b90fb-queue
     merge_conditions:
       - check-success=7b90fb-gate
+  - name: bfc04c-queue
+    batch_size: 2
+    batch_max_wait_time: 15 seconds
+    queue_conditions:
+      - base=main
+      - label=bfc04c-queue
+    merge_conditions:
+      - check-success=bfc04c-gate
